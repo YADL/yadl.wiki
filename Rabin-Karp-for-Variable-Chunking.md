@@ -66,7 +66,7 @@ As we can see we can have a [recurrence relation] between **hash(n=k)** and **ha
 ```sh
 hash(n=k) = { P * hash(n=k-1) + a[k-1] }
 ```
-Similarily we can have a [recurrence relation] between **(P^k) % m** and ** (P^k-1) %m**.
+Similarily we can have a [recurrence relation] between **(P^k) % m** and **(P^k-1) %m**.
 Lets  **POWER(n=k) = (P^k)%m**
 ```sh
 POWER(n=k) = (P^k) %m = ( (P^k-1) * P ) % m
