@@ -4,7 +4,7 @@ Deduplication goes good when we can break the data stream into smaller pieces ca
 The process of breaking the data stream into chunks is called "chucking".
 
 ### Static or Fixed Block Chunking
-The most naive and easiest way of chunking is breaking the data stream into fixed lengthed chunks say for example 256 bytes per chunk.
+The most naive and easiest way of chunking is breaking the data stream into fixed length-ed chunks say for example 256 bytes per chunk.
 
 ![static chunking ](https://moinakg.files.wordpress.com/2013/06/static_chunking.png)
 
@@ -17,10 +17,10 @@ The solution to this problem is chunking based on the content of the data stream
 
 ![static chunking ](https://moinakg.files.wordpress.com/2013/06/dynamic_chunking1.png)
 
-To find the chunking pattern we have to use a [rolling hash]. The idea is to define a data window on the data stream, which has finite and predefined size of say "N". Now using a hashing techique calculate a hash on the window. Check if the hash matches a predefined "finger_print".
+To find the chunking pattern we have to use a [rolling hash]. The idea is to define a data window on the data stream, which has finite and predefined size of say "N". Now using a hashing technique calculate a hash on the window. Check if the hash matches a predefined "finger_print".
 
 - If the "finger_print" does match the calculated rolling hash on the window, mark the Nth element as the chuck boundary.
-- If the "finger_print" doesnt match the calculated rolling hash on the windown, slide the window by one element and recalculte the rolling hash. Repeat this until you find a match.
+- If the "finger_print" doesn't match the calculated rolling hash on the window, slide the window by one element and recalculate the rolling hash. Repeat this until you find a match.
 
 To search for the chunk pattern the Rabin-Karp Rolling Hash is used. If n is the window size then for a window from i to i + (N-1) the hash would be calculated using the following polynomial
 
@@ -33,7 +33,7 @@ where **a[]** is a data window of size **n** , starting from **i** to **i+n-1**,
 The challenge to use this polynomial in a computer system is the value of the hash will overflow even an 64bit unsigned integer.Therefore to solve this we use a modulo
 **m** on **H** i.e **H%m** and call it **hash** and then compare it with the **finger_print**
 
-Now to calculate the **hash** we take the help of [modulo arithmetics]
+Now to calculate the **hash** we take the help of [modulo arithmetic]
  - ( a \* b ) %m = ( (a % m ) \* b ) % m = ( (a % m ) \* (b % m) ) % m 
  - ( a + b ) %m = ( (a % m ) + b ) % m = ( (a % m ) + (b % m) ) % m 
 
@@ -66,7 +66,7 @@ As we can see we can have a [recurrence relation] between **hash(n=k)** and **ha
 ```sh
 hash(n=k) = { P * hash(n=k-1) + a[k-1] }
 ```
-Similarily we can have a [recurrence relation] between **(P^k) % m** and **(P^k-1) %m**.
+Similarly we can have a [recurrence relation] between **(P^k) % m** and **(P^k-1) %m**.
 Lets  **POWER(n=k) = (P^k)%m**
 ```sh
 POWER(n=k) = (P^k) %m = ( (P^k-1) * P ) % m
@@ -79,7 +79,7 @@ Using the above recurrence relation for **hash(n=k)** we can calculate the first
 
 To have high performing chunking algorithm we cannot repeat the above for every subsequent window. We can to use the previous chunking windows **hash** and calculate the next chucking windows **hash**, as the only change during a window slide is of 2 elements i.e an outgoing element a[i] and an incoming element a[1+n]
 
-Let have a relook at out polynomial
+Let have a re-look at out polynomial
 
 ```sh
 H (i, i+n-1) = (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ……. +P a[i+n] + a[i+n-1] 
@@ -94,7 +94,7 @@ Multiply H((i, i+n-1)) by P
 H (i, i+n-1) * P = ( (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ……. +P a[i+n] + a[i+n-1] ) * P
                 = (P^(n))*a[i] + (P^(n-1))*a[i+1] + ……. + (P^2 )a[i+n] + P*a[i+n-1] 
 
-H (i, i+n-1) * P - (P^N)*a[i] + a[i+n] =  { (P^(n-1))*a[i+1] + ……. + (P^2 )a[i+n] + P*a[i+n-1] } + a[i+n] // Substract (P^n)*a[i] & Adding  a[i+n] on both the sides of the equation
+H (i, i+n-1) * P - (P^N)*a[i] + a[i+n] =  { (P^(n-1))*a[i+1] + ……. + (P^2 )a[i+n] + P*a[i+n-1] } + a[i+n] // Subtract (P^n)*a[i] & Adding  a[i+n] on both the sides of the equation
                                 = H (i+1, i+n) // from (3)
 i,e
 H (i+1, i+n)  = H (i, i+n-1) * P - (P^n)*a[i] + a[i+n]
@@ -114,6 +114,12 @@ Now using (4) we have a recurrence relation using which we can calculate the has
 **hash(next) =  = { hash(prev) * P - POWER(n)outgoing + incoming } % m**
 
 
+Reference:
+- https://moinakg.wordpress.com/tag/rabin-fingerprint/
+- https://en.wikipedia.org/wiki/Rolling_hash
+- http://en.wikipedia.org/wiki/Rabin%E2%80%93Karp_algorithm
+- http://en.wikipedia.org/wiki/Recurrence_relation
+- https://www.hackerearth.com/notes/modular-arithmetic/
 
 [rolling hash]:https://en.wikipedia.org/wiki/Rolling_hash
 [modulo arithmetics]:https://www.hackerearth.com/notes/modular-arithmetic/
