@@ -25,7 +25,7 @@ To find the chunking pattern we have to use a [rolling hash]. The idea is to def
 To search for the chunk pattern the Rabin-Karp Rolling Hash is used. If n is the window size then for a window from i to i + (N-1) the hash would be calculated using the following polynomial
 
 ```sh
-H (i, i+n-1) = (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ……. +P a[i+n] + a[i+n-1] 
+H (i, i+n-1) = (P^(n-1))*a[i] + (P^(n-2))*a[i+1] +...+P a[i+n] + a[i+n-1]
 ```
 where **a[]** is a data window of size **n** , starting from **i** to **i+n-1**,
 **P** is a prime number (for better hash results).
@@ -66,12 +66,12 @@ As we can see we can have a [recurrence relation] between **hash(n=k)** and **ha
 ```sh
 hash(n=k) = { P * hash(n=k-1) + a[k-1] }
 ```
-Similarly we can have a [recurrence relation] between **(P^k) % m** and **(P^k-1) %m**.
+Similarly we can have a [recurrence relation] between **(P^k) % m** and **(P ^ {k-1}) %m**.
 Lets  **POWER(n=k) = (P^k)%m**
 ```sh
-POWER(n=k) = (P^k) %m = ( (P^k-1) * P ) % m
+POWER(n=k) = (P^k) %m = ( (P^ {k-1} ) * P ) % m
 i.e 
-POWER(n=k) = ( POWER(n=k-1) * P ) % m
+POWER(n=k) = ( POWER(n={k-1}) * P ) % m
 ```
 The above will be used later, just note it for now.
 
@@ -82,30 +82,36 @@ To have high performing chunking algorithm we cannot repeat the above for every 
 Let have a re-look at out polynomial
 
 ```sh
-H (i, i+n-1) = (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ……. +P a[i+n] + a[i+n-1] 
+H (i, i+n-1) = (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ...+P a[i+n] + a[i+n-1] 
 ```
 
 For the subsequent window the polynomial would be 
 ```sh
-H (i+1, i+n) = (P^(N-1))*a[i+1] + (P^(N-2))*a[i+2] + …….P*a[i+n-1] + a[i+n]  --------------- (3)
+H (i+1, i+n) = (P^(N-1))*a[i+1] + (P^(N-2))*a[i+2] +...+P*a[i+n-1] + a[i+n]  --------------- (3)
 ```
 Multiply H((i, i+n-1)) by P 
 ```sh
-H (i, i+n-1) * P = ( (P^(n-1))*a[i] + (P^(n-2))*a[i+1] + ……. +P a[i+n] + a[i+n-1] ) * P
-                = (P^(n))*a[i] + (P^(n-1))*a[i+1] + ……. + (P^2 )a[i+n] + P*a[i+n-1] 
-
-H (i, i+n-1) * P - (P^N)*a[i] + a[i+n] =  { (P^(n-1))*a[i+1] + ……. + (P^2 )a[i+n] + P*a[i+n-1] } + a[i+n] // Subtract (P^n)*a[i] & Adding  a[i+n] on both the sides of the equation
+H (i, i+n-1) * P = ( (P^(n-1))*a[i] + (P^(n-2))*a[i+1] +...+P a[i+n] + a[i+n-1] ) * P
+                = (P^(n))*a[i] + (P^(n-1))*a[i+1] +...+ (P^2 )a[i+n] + P*a[i+n-1] 
+```
+Subtract (P^n)*a[i] & Adding  a[i+n] on both the sides of the equation
                                 = H (i+1, i+n) // from (3)
+```sh
+H (i, i+n-1) * P - (P^N)*a[i] + a[i+n] =  { (P^(n-1))*a[i+1] +...+ (P^2 )a[i+n] + P*a[i+n-1] } + a[i+n]
 i,e
 H (i+1, i+n)  = H (i, i+n-1) * P - (P^n)*a[i] + a[i+n]
+```
 
 Applying % m on the above equation
 
+```sh
 H (i+1, i+n) % m = { H (i, i+n-1) * P - (P^n)*a[i] + a[i+n] } % m
 i.e 
 hash(i+1, i+n) = { H (i, i+n-1) * P - (P^n)*a[i] + a[i+n] } % m
                = { (H (i, i+n-1)%m) * P - (P^n % m)*a[i] + a[i+n] } % m //using modulo arithmetic
+```
 Therefore,
+```sh
 hash(i+1, i+n) =  = { hash(i,i+n-1) * P - POWER(n)*a[i] + a[i+n] } % m ------------ (4)
 ```
 
