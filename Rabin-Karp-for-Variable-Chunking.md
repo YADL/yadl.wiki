@@ -8,12 +8,12 @@ The most naive and easiest way of chunking is breaking the data stream into fixe
 
 ![static chunking ](https://moinakg.files.wordpress.com/2013/06/static_chunking.png)
 
-But the problem with this way of chunking is its not immune to data displacement/shifting issue when an insert happens i.e when there is new data inserted in already chunked data.
-This happens because the chunk boundaries are fixed, thus changing the content of every chunk after the insert as shown in the diagram. Thus all the data after the insert is considered new, even though its deduplicate. 
+But the problem with this way of chunking is its not immune to the data displacement/shifting issue when an insert happens i.e when there is new data inserted in already chunked data stream there will be displacement/shifting of data.
+This happens because the chunk boundaries are fixed, thus changing the content of every chunk after the insert as shown in the diagram. Thus all the data chunks after the insert change and thus considered new, even though they are deduplicates. 
 
 ### Variable or Dynamic chunking
 
-The solution to this problem is chunking based on the content of the data stream. Well to do this we would require a way to identify a pattern on which we can chunk. The chunk boundaries will be gaurded by pattern. This will have an implication on chunk size, it will be variable in nature. And hence its called "Variable Chunking" 
+The solution to this problem is chunking based on the content of the data stream. Well to do this we would require a way to identify a pattern on which we can chunk. The chunk boundaries will be guarded by pattern. This will have an implication on chunk size, i.e the chunk size will be variable in nature. And hence its called "Variable Chunking". As you can see this scheme of chunking is immune from the data displacement/shifting issue because the chunk boundaries are guarded by pattern.
 
 ![static chunking ](https://moinakg.files.wordpress.com/2013/06/dynamic_chunking1.png)
 
