@@ -1,7 +1,7 @@
 # Rabin Karp for Variable Chunking
 
 Deduplication goes good when we can break the data stream into smaller pieces called "Chunks".
-The process of breaking the data stream into chunks is called "chucking".
+The process of breaking the data stream into chunks is called "chunking".
 
 ### Static or Fixed Block Chunking
 The most naive and easiest way of chunking is breaking the data stream into fixed length-ed chunks say for example 256 bytes per chunk.
